@@ -42,6 +42,20 @@ def cosine(a, b, idf):
     return dot / (na * nb) if na and nb else 0.0
 
 
+SEM_LOW, SEM_HIGH = 0.35, 0.65  # resume–posting embedding similarity: unrelated work ≈0.25–0.35, the same work ≈0.6–0.7
+
+
+def semantic(resume, jobs):
+    """Resume-to-posting similarity in meaning (0–1 after scaling), one per job; None when embeddings are off.
+    Catches postings that describe the same work in other words, which TF-IDF (shared words only) misses."""
+    from infra import embeddings
+    try:
+        v = embeddings.embed([resume[:4000]] + [f"{j['title']}\n{j['text'][:3000]}" for j in jobs])
+    except embeddings.Unavailable:
+        return None
+    return [min(max((embeddings.similarity(v[0], x) - SEM_LOW) / (SEM_HIGH - SEM_LOW), 0.0), 1.0) for x in v[1:]]
+
+
 def years_asked(text):
     """Smallest 'N+ years' / 'N-M years' the description asks for, or None."""
     found = []
@@ -88,8 +102,9 @@ def rank(profile, jobs):
     have_skills = set(profile["skills"])
     years = profile["years"]
     loc = profile.get("location", "").lower()
+    sem = semantic(profile["resume"], jobs) or [0.0] * len(jobs)
     out = []
-    for j, d in zip(jobs, docs):
+    for j, d, meaning in zip(jobs, docs, sem):
         title, body = j["title"], j["text"]
         reasons, gaps = [], []
         role = role_fit(profile["role"], title, want_fam)
@@ -115,7 +130,10 @@ def rank(profile, jobs):
             exp = 0; gaps.append(f"Needs {ask[0]}+ yrs")
         if ask and years > (ask[1] or ask[0]) + 5:
             exp = min(exp, 8); gaps.append("May be junior for you")
-        sim = round(15 * min(cosine(resume_tok, d, idf) / 0.25, 1))
+        words = min(cosine(resume_tok, d, idf) / 0.25, 1)
+        sim = round(15 * max(words, meaning))  # shared words or the same meaning, whichever is stronger
+        if meaning >= 0.6 and meaning > words:
+            reasons.append("Close in meaning to your resume")
         if re.search(r"\b(principal|staff|director|head of|vp|vice president|chief|distinguished|architect)\b", title, re.I) and years < 8:
             role, gaps = role // 3, gaps + ["Very senior title"]
         elif re.search(r"\b(senior|sr\.?|lead|manager)\b", title, re.I) and years < 4:

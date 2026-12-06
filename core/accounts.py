@@ -91,6 +91,8 @@ def init_storage():
     schedule.ensure_indexes()
     audit.ensure_indexes()
     rbac.ensure_indexes()
+    from infra import vectors
+    vectors.ensure_indexes()
     rbac.bootstrap()
     if SQLITE_PATH.exists() and M.users.estimated_document_count() == 0:
         from migrations import (
@@ -189,7 +191,7 @@ def end_session():
 USER_COLLECTIONS = ("kv", "send_log", "documents", "notifications", "push_subs", "mail_index", "replies",
                     "site_images", "site_stats", "leads", "queue", "search", "operations", "locks", "schedules", "model_usage",
                     "tasks", "task_events", "traces", "spans", "checkpoints", "checkpoint_writes", "approvals",
-                    "agent_runs")
+                    "agent_runs", "chunks")
 
 
 def delete_user_data(uid):

@@ -92,6 +92,30 @@ def resume_lines(resume):
     return [l.strip(" -•*·\t") for l in re.split(r"\n|(?<=[.;])\s+(?=[A-Z])", resume) if 20 <= len(l.strip()) <= 300]
 
 
+def evidence(resume, jd, limit):
+    """The resume as the model should see it for this posting, within `limit` characters: its opening lines (name,
+    title, summary) and then the lines closest in meaning to the posting, kept in resume order. Retrieval instead of
+    cutting the resume at `limit`, so the relevant experience is never the part that's dropped. Falls back to the
+    cut when embeddings are off or the resume already fits."""
+    if len(resume) <= limit:
+        return resume
+    from infra import embeddings
+    lines = [l.strip() for l in resume.splitlines() if l.strip()]
+    try:
+        v = embeddings.embed([jd[:3000]] + lines)
+    except embeddings.Unavailable:
+        return resume[:limit]
+    head = 6
+    order = sorted(range(head, len(lines)), key=lambda i: -embeddings.similarity(v[0], v[i + 1]))
+    keep, size = set(range(min(head, len(lines)))), sum(len(l) + 1 for l in lines[:head])
+    for i in order:
+        if size + len(lines[i]) + 1 > limit:
+            continue
+        keep.add(i)
+        size += len(lines[i]) + 1
+    return "\n".join(lines[i] for i in sorted(keep))
+
+
 def match_requirements(reqs, resume, years):
     """Each requirement against the resume: Strong / Partial / Gap, with the resume line that backs it (quoted exactly)."""
     lines = resume_lines(resume)
@@ -151,7 +175,7 @@ def llm_blocks(profile, job, jd, reqs):
                 "north_star (1-5: how well the role fits what the candidate wants), culture (1-5 from the posting's signals).",
                 "Candidate wants: {role} ({years} years).\nResume:\n{resume}\n\nJob: {title} at {company} ({location})\n"
                 "Key requirements:\n{reqs}\n\nPosting (excerpt):\n{jd}",
-                {"role": profile["role"], "years": profile["years"], "resume": profile["resume"][:3500], "title": job["title"],
+                {"role": profile["role"], "years": profile["years"], "resume": evidence(profile["resume"], jd, 3500), "title": job["title"],
                  "company": job["company"], "location": job.get("location") or "not stated", "jd": jd[:3000],
                  "reqs": "\n".join("- " + x["requirement"] for x in reqs[:8])}, tokens_out=900)
         return r if isinstance(r, dict) else {}
@@ -168,7 +192,7 @@ def cover_letter(profile, job, jd, name):
                        "2–3 short paragraphs mapping the posting's main needs to specific resume evidence, a short close, and the "
                        "candidate's name. No placeholders, no phone number, no address block. Plain text only.",
                        "Candidate: {name}\nResume:\n{resume}\n\nJob: {title} at {company}\nPosting:\n{jd}",
-                       {"name": name, "resume": profile["resume"][:3500], "title": job["title"], "company": job["company"],
+                       {"name": name, "resume": evidence(profile["resume"], jd, 3500), "title": job["title"], "company": job["company"],
                         "jd": jd[:3500]}, as_json=False, tokens_out=600)
             text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
             if len(text) > 300:
@@ -193,7 +217,7 @@ def draft_answers(profile, job, jd, questions):
                 "For yes/no eligibility questions you can't know (visa, clearance, relocation, salary), answer \"\" so the candidate "
                 "fills it. Answer only JSON: {{\"answers\": [{{\"question\": ..., \"answer\": ...}}]}}.",
                 "Resume:\n{resume}\n\nJob: {title} at {company}\nPosting (excerpt):\n{jd}\n\nQuestions:\n{qs}",
-                {"resume": profile["resume"][:3000], "title": job["title"], "company": job["company"], "jd": jd[:1500],
+                {"resume": evidence(profile["resume"], jd, 3000), "title": job["title"], "company": job["company"], "jd": jd[:1500],
                  "qs": "\n".join(f"- {q}" for q in questions[:12])}, tokens_out=900)
         return [{"question": a["question"], "answer": str(a.get("answer", "")).strip()} for a in (r or {}).get("answers", [])
                 if isinstance(a, dict) and a.get("question") and str(a.get("answer", "")).strip()]

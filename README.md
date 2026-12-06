@@ -29,7 +29,7 @@ Inkwell helps people run their outreach and job search from one place:
 - **Learning** (`features/learning/`): a **90-day interview course** in three tracks (AI & machine learning, system design, full-stack) plus a **daily DSA** lesson, with a beginner explanation, worked example, task, glossary and interview material for every day, a weekly notebook and lab, 13 weekly projects and **564 interview questions** with model answers and follow-ups. Finishing a day schedules its questions for **spaced review** (FSRS-4.5), so each comes back just before you'd forget it; grade them Again / Hard / Good / Easy. One course day per calendar day (a missed day never skips a lesson), with streaks, XP, levels and badges. Also a course map and a searchable question bank.
 - **Morning briefing** (`features/learning/briefing.py`, also on the Dashboard): built once a day after 07:00 in your time zone, with a notification. Today's lesson and DSA topic, reviews due, follow-ups due and strong matches you haven't applied to; two new AI papers (arXiv), tech news (Hacker News front page) and new GitHub repositories. With the platform model it adds a short "focus for today" and one line on why each paper and repo matters, written only from those items. Papers and repos aren't repeated within 14 days.
 - **Tailored resumes, by order only** (`features/ai_jobs/tailor_rules.py`, `latex.py`): the AI may reorder skills within a category and bullets within a role, and reword the summary using only words, tools and numbers already on your resume. Anything that adds, drops or changes something else is rejected and the original kept. Each tailored resume shows **What the job needs** (direct / transferable / adjacent / gap) and **Why this order**. Where a LaTeX compiler is installed (`brew install tectonic`), it is typeset with **LaTeX**: upload your own `.tex` resume in Files to keep your exact layout (with a subtitle line, a `\section{Summary}` paragraph, `{\bfseries Category:} items` skill lines and itemize bullets), or Inkwell fills a clean template from your PDF resume. A version that runs longer than the original keeps the original summary; if LaTeX isn't available or fails, the HTML PDF is used. A `.tex` that uses commands able to run programs or read other files is refused.
-- **Company research** (`features/research/`): the **Research** button (on Companies near me, a job evaluation and an application) finds the website, careers page, public hiring email and phone, CEO, CTO, hiring contact, size, industry, location and LinkedIn page. With Claude Code it searches the web; otherwise it reads the company's own site (home, about, careers, contact, team). Every fact is re-checked against the page it came from (public addresses only, at most 16 pages per company) and shown with a quote cut from that page; claims the page doesn't support are dropped, and a namesake company is refused. Statuses: found, partial, nothing found, failed (three tries, five minutes apart).
+- **Company research** (`features/research/`): the **Research** button (on Companies near me, a job evaluation and an application) finds the website, careers page, public hiring email and phone, CEO, CTO, hiring contact, size, industry, location and LinkedIn page. With Claude Code it searches the web; otherwise it reads the company's own site (home, about, careers, contact, team). Every fact is re-checked against the page it came from (public addresses only, at most 16 pages per company) and shown with a quote cut from that page; claims the page doesn't support are dropped, and a namesake company is refused. Reading the site is retrieval-augmented: every page is split into chunks, embedded and stored in the vector store, and for each field the model reads only the chunks closest in meaning to it, so a fact deep in a long page is found, not just what's in each page's first 5,000 characters. Statuses: found, partial, nothing found, failed (three tries, five minutes apart).
 - **GitHub contributions** (`features/github.py`): fork a repository (or bring your fork up to date), read and list issues with their threads, comment, open issues, and open a pull request from your fork, all with the GitHub token connected in Inkwell; commits can use your private noreply address. Nothing is posted without you asking for it.
 - The course, spaced review, briefing structure, tailoring rules, LaTeX template, research checks and the YC/HN parsing are adapted from [Morrow](https://github.com/GuptaSoujanya/Morrow) (MIT licence, `features/learning/LICENSE-morrow`).
 - **Inkwell Autofill (Chrome extension).** Fills job applications in the user's own browser with their details, resume,
@@ -72,6 +72,7 @@ makes the API unreachable directly.
 
 - **Flask 3 API** (app.py) wires the shared building blocks in core/ (config, MongoDB access, Fernet encryption, mail sending, storage, security, validation) to the HTTP routes in routes/ and the feature blueprints in features/, and starts the background workers.
 - **AI job matching** (features/ai_jobs/): 100+ job-board and ATS connectors in boards/; resume-based evaluation and ranking built on LangChain (langchain-core), with the AI model the Super Admin sets for the platform; reorder-only tailored resumes typeset with LaTeX (tectonic); consent-based auto-apply on public application forms with Playwright.
+- **Retrieval (RAG)** (infra/embeddings.py, infra/vectors.py): text is embedded with a small local model (model2vec `minishlab/potion-base-8M`, 256 dimensions, numpy only, no API key) and stored in the `chunks` collection, text encrypted, vectors searchable. Search uses MongoDB Atlas Vector Search (`$vectorSearch`, filtered by user) on Atlas and an exact cosine scan on a plain mongod. It feeds company research (top chunks per field), ranking (semantic similarity blended with TF-IDF, so the same work described in other words scores) and the writer (the resume lines closest to the posting go into the prompt instead of the resume cut at a fixed length). Agents can query it with the read-only `knowledge.search` tool. `EMBEDDINGS=off` turns it off; every step falls back to how it worked before.
 - **Learning and research** (features/learning/, features/research/): a 90-day course with FSRS spaced review and a daily briefing from public feeds (arXiv, Hacker News, GitHub); company research where every fact is re-checked against its source page.
 - **Outreach and inbox**: personal email and optional WhatsApp sends from the user's own accounts, reply detection and bounce handling.
 - **Data protection**: MongoDB with sensitive fields encrypted at rest (Fernet); uploaded files are stored in Cloudinary as still-encrypted objects.
@@ -80,7 +81,7 @@ makes the API unreachable directly.
 ## Tech
 
 Python 3.12 · Flask 3 · MongoDB (pymongo) · Fernet encryption (cryptography) · gunicorn · Playwright (Chromium,
-for WhatsApp Web and job auto-apply) · openpyxl / pypdf (imports) · pywebpush (browser notifications) · Sentry (optional) · LangChain (langchain-core) and LangGraph for the agents · tectonic (optional, LaTeX resumes).
+for WhatsApp Web and job auto-apply) · openpyxl / pypdf (imports) · pywebpush (browser notifications) · Sentry (optional) · LangChain (langchain-core) and LangGraph for the agents · model2vec + numpy (local embeddings) and MongoDB Atlas Vector Search (retrieval) · tectonic (optional, LaTeX resumes).
 
 ## Project layout
 
@@ -105,6 +106,8 @@ core/               Building blocks shared by everything
   pages.py          HTML page serving helpers (cookies, source tracking)
 routes/             HTTP API and pages, by area: auth, contacts, workspace_api, send, whatsapp, leads, site_pages
 migrations.py       One-off SQLite → MongoDB migration
+infra/              Platform services: locks, task queue, agents runtime, approvals, audit, budgets, model gateway;
+                    embeddings.py (local text embeddings) and vectors.py (the `chunks` vector store and search)
 bridge.py           Shared plumbing feature modules use (bridge.C = the core helpers, HTTP helper, timers, deadlines)
 whatsapp.py         WhatsApp Web automation (Playwright); also a standalone CLI
 features/
@@ -139,7 +142,7 @@ helpers through `bridge.C` (the `app` module, which looks names up live in `core
 - **MongoDB.** Most per-user data lives in the `kv` collection as one document per user and key
   (`<uid>:recipients`, `<uid>:applications`, `<uid>:website`…), read and written with `Workspace.load()` /
   `Workspace.save()`. Event-like data has its own collections: `send_log`, `mail_index`, `replies`, `leads`,
-  `notifications`, `queue`, `sessions`, `otps`, `ratelimits`, `site_*`. Files (documents, the WhatsApp login) go to Cloudinary as private, still-encrypted objects and
+  `notifications`, `queue`, `sessions`, `otps`, `ratelimits`, `site_*`, and `chunks` (retrieval: each text chunk sealed, with its embedding vector in plain form so it can be searched; deleted with the account, expires after 30 days). Files (documents, the WhatsApp login) go to Cloudinary as private, still-encrypted objects and
   MongoDB keeps only a reference; website images are served from Cloudinary's CDN. Without `CLOUDINARY_URL`
   they stay in GridFS. Move existing GridFS files with `python app.py move-files-to-cloudinary`.
 - **Everything is encrypted** with Fernet before it's stored (`seal()` / `unseal()`). Emails are looked up by a
@@ -186,7 +189,7 @@ for the UI, run the frontend repo's `npm run dev` (it proxies `/api` to `:5050`)
 ```
 
 Uses a throwaway database with a random name (dropped afterwards); never touches `reachout`. Tests never call
-a real AI model (fake providers stand in where needed). Page tests skip
+a real AI model (fake providers stand in where needed) and never load the embedding model (`EMBEDDINGS=off`; the retrieval tests in `tests/test_rag.py` use a fake encoder). Page tests skip
 when the `web/` pages aren't next to this folder. GitHub Actions runs lint, tests (against MongoDB) and the
 Docker build on every push.
 
@@ -218,6 +221,8 @@ Copy `.env.example` to `.env` for local use; on Render set these in the dashboar
 | `LINKEDIN_CLIENT_ID` / `LINKEDIN_CLIENT_SECRET` | — | LinkedIn app (or set by an admin in the app) |
 | `VAPID_EMAIL` | — | Contact address for browser push |
 | `OPERATOR_NAME` / `JURISDICTION` | — | Shown on the privacy and terms pages |
+| `EMBEDDINGS` | `local` | `off` turns retrieval off (ranking, research and drafts work as before) |
+| `EMBED_MODEL` | `minishlab/potion-base-8M` | Embedding model (the Docker image ships this one, so the server never downloads it) |
 | `DATA_DIR` | `./data` | Where `secret.key` lives if `SECRET_KEY` isn't set |
 | `PORT` / `HOST` | `5050` / `127.0.0.1` | Local server address |
 

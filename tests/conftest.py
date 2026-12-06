@@ -24,6 +24,7 @@ os.environ.update({
     "NO_WORKERS": "1",
     "OPEN_BROWSER": "0",
     "HOST": "127.0.0.1",
+    "EMBEDDINGS": "off",  # no model download in tests; RAG tests install a fake encoder with embeddings.use()
 })
 for k in ("SMTP_HOST", "APP_ENV", "COOKIE_SECURE", "NETLIFY_PROXY_SECRET", "SITE_URL", "LANDING_URL", "SENTRY_DSN", "WHATSAPP_ENABLED"):
     os.environ.pop(k, None)
