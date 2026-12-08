@@ -1,14 +1,32 @@
 # Agent specifications
 
 **Status:**
-- PROPOSED. The agent set and the first workflow are APPROVED in direction
-  ([ADR-0010](../decisions/ADR-0010-shadow-mode-first-workflow.md)).
-- **No agent exists in code.**
-- These specifications are not approved schemas or prompts.
+- **13 agents run in code today**, each a LangGraph `StateGraph` registered with `runtime.register_agent`
+  (table below). The supervisor graph (`infra/supervisor.py`) routes work between them.
+- The specifications in this folder describe the target design. Where code and spec differ, the code is current;
+  Coach and Evaluator are still specification only.
 
-**Last reviewed:** 2026-11-26
+**Last reviewed:** 2026-12-08
 
-## Agents
+## Agents in code
+
+| Agent | Version | Tools granted | Code |
+|---|---|---|---|
+| orchestrator | 6 | `matches.save` | `features/ai_jobs/agents.py` |
+| job_scout | 3 | `jobs.search`, `jobs.liveness` | `features/ai_jobs/agents.py` |
+| job_analyst | 2 | `jobs.rank` | `features/ai_jobs/agents.py` |
+| researcher | 2 | `company.research`, `research.save` | `features/ai_jobs/agents.py` |
+| writer | 1 | `writer.draft` | `features/ai_jobs/agents.py` |
+| applicant | 1 | `applications.prepare`, `applications.submit` | `features/ai_jobs/agents.py` |
+| communicator | 2 | `replies.check`, `replies.open`, `replies.draft`, `replies.send`, `replies.set_state` | `features/agent_communicator.py` |
+| outreach | 1 | `outreach.contacts`, `outreach.templates`, `outreach.preview`, `outreach.send_campaign` | `features/agent_outreach.py` |
+| inbox_watcher | 1 | `inbox.sync`, `inbox.recent`, `inbox.summarise` | `features/agent_inbox.py` |
+| email_finder | 1 | `finder.read_site`, `finder.record`, `finder.save` | `features/agent_finder.py` |
+| morning | 1 | `mail.sync` | `features/agent_morning.py` |
+| job_alerts | 1 | `alerts.scan`, `alerts.new_jobs`, `alerts.tell` | `features/agent_career.py` |
+| weekly_digest | 1 | `digest.figures`, `digest.send` | `features/agent_career.py` |
+
+## Agent specifications
 
 | Agent | Phase | In first workflow? | Goal (from `inkwell-agentic-architecture.md` §3) | External actions |
 |---|---|---|---|---|
