@@ -4,6 +4,62 @@ Built and maintained by **[Sarbesh Kumar Tiwari](https://sarbeshtiwari.vercel.ap
 
 **Live app:** [reachout-web.netlify.app](https://reachout-web.netlify.app) · **Frontend repo:** [inkwell-frontend](https://github.com/sarbeshtiwari/inkwell-frontend)
 
+[![CI](https://github.com/sarbeshtiwari/inkwell-backend/actions/workflows/ci.yml/badge.svg)](https://github.com/sarbeshtiwari/inkwell-backend/actions/workflows/ci.yml)
+
+## Results
+
+Measured on 2026-12-08 with the scripts in [`eval/`](eval/); the data, labels and raw outputs are committed next to them.
+
+**Job matching**: 30 real postings frozen from public Greenhouse, Lever and Ashby boards, ranked for 5 resume personas
+(AI, data, frontend, SRE, backend). Every job is graded for every persona (2 = good fit, 1 = related, 0 = not a fit).
+
+| Ranker | Precision@5 | Strict P@5 (good fit only) | nDCG@10 |
+|---|---|---|---|
+| TF-IDF cosine | 0.84 | 0.48 | 0.76 |
+| Embedding cosine (model2vec, local) | 0.64 | 0.28 | 0.69 |
+| **Hybrid (production `rank()`)** | 0.80 | **0.52** | **0.86** |
+
+The hybrid ranker orders jobs best (nDCG@10 +0.10 over TF-IDF) because role, level and experience checks push
+over-senior and wrong-family jobs down. Embeddings alone are the weakest signal on this pool, so they are only one
+input to the score. Labels were written by hand before the rankers ran; with 150 judgements the numbers are a
+sanity check, not a benchmark. Reproduce: `python eval/ranking_eval.py`.
+
+**Company research (RAG) faithfulness**: the research agent run end to end on 12 public company sites with the
+production model (Claude, opus). 10 finished; Infosys served no readable pages and Zerodha's identity page could not be
+re-fetched, so both were skipped.
+
+| Claims returned by the model | On the page it cited | Kept after the grounding check | Unsupported claims shown to users |
+|---|---|---|---|
+| 35 | 33 (**94.3%**) | 33 | **0** |
+
+The grounding check re-reads every cited page and drops a fact unless its value is on it, so the 2 unsupported claims
+never reached a user. Reproduce: `python eval/research_eval.py`.
+
+**Tests**: 471 pytest tests in CI (MongoDB service, Docker build).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI[React app / Chrome extension] --> API[Flask API]
+    API --> SUP[Supervisor graph<br/>LangGraph]
+    SUP --> ORC[Orchestrator]
+    ORC --> SC[Job Scout] --> AN[Job Analyst] --> RS[Researcher] --> WR[Writer] --> AP[Applicant]
+    SUP --> OTH[Inbox, Outreach, Communicator,<br/>Email finder, Alerts, Digest, Morning]
+    SC -->|jobs.search| BOARDS[110+ job-board readers]
+    AN -->|jobs.rank| RANK[Hybrid ranker<br/>TF-IDF + embeddings + fit rules]
+    RS -->|chunk, embed, retrieve| VEC[(Atlas $vectorSearch<br/>chunks)]
+    RS --> GROUND[Grounding check:<br/>re-read cited page]
+    AP -->|interrupt: human approval| PW[Playwright form fill]
+    AN & RS & WR --> GW[Model gateway<br/>budgets, retries, spans]
+    GW --> LLM[Claude / OpenAI-compatible / Ollama]
+    SUP -.checkpoints.-> DB[(MongoDB<br/>checkpoints, encrypted data, traces)]
+```
+
+Every agent is a LangGraph state machine with a MongoDB checkpointer, so a run survives restarts and pauses at an
+`interrupt()` until the user approves any external action (send, submit). Model calls go through one gateway that
+enforces token and cost budgets and records a trace span for each call.
+
 Inkwell helps people run their outreach and job search from one place:
 
 - **Outreach**: import contacts, write one message with `{name}`/`{company}` placeholders, and send everyone a

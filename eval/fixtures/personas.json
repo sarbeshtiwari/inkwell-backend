@@ -1,0 +1,12 @@
+[
+ {"id": "ai", "role": "AI Engineer", "years": 6, "location": "",
+  "resume": "Applied AI engineer, 6 years. Build LLM applications in Python: retrieval-augmented generation over vector databases, tool-calling agents with LangGraph, evaluation harnesses with golden datasets and LLM-as-judge, fine-tuning open models with PyTorch and LoRA, serving with vLLM on Kubernetes. Previously a backend engineer building REST APIs with FastAPI and PostgreSQL. Shipped a support-ticket triage model and an internal RAG assistant used by 2,000 employees; worked with customers to scope AI use cases."},
+ {"id": "data", "role": "Data Engineer", "years": 5, "location": "",
+  "resume": "Data engineer, 5 years. Design batch and streaming pipelines with Spark, Airflow, dbt and Kafka; model warehouses in Snowflake and BigQuery; write complex SQL and Python. Built a CDC pipeline from Postgres to the lakehouse, data-quality checks with Great Expectations, and dashboards for finance and operations teams. Some analytics and A/B-test analysis."},
+ {"id": "frontend", "role": "Frontend Engineer", "years": 5, "location": "",
+  "resume": "Frontend engineer, 5 years. React, TypeScript, Next.js, design systems and component libraries, accessibility, web performance; React Native apps and some native Android in Kotlin. Built a checkout flow used by 1M monthly users, a shared UI component platform, and Playwright end-to-end tests."},
+ {"id": "sre", "role": "Site Reliability Engineer", "years": 8, "location": "",
+  "resume": "Site reliability engineer, 8 years. Run Kubernetes platforms on AWS and GCP, infrastructure as code with Terraform, observability with Prometheus and Grafana, incident response and on-call, capacity planning, CI/CD automation. Write Go and Python tooling; reduced paging volume 40% and led migrations to multi-region clusters, including for regulated government customers."},
+ {"id": "backend", "role": "Backend Software Engineer", "years": 9, "location": "",
+  "resume": "Backend software engineer, 9 years. Distributed systems in Java and Go: high-throughput APIs, batch compute and job scheduling, Kafka event pipelines, PostgreSQL and Cassandra, performance tuning. Led a team migrating a monolith to services; worked on-site with enterprise customers to deploy and integrate the platform."}
+]
