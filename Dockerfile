@@ -5,6 +5,10 @@ FROM mcr.microsoft.com/playwright/python:v1.63.0-noble
 WORKDIR /app/backend
 COPY requirements.txt requirements.lock.txt ./
 RUN pip install --no-cache-dir -r requirements.txt -c requirements.lock.txt
+# The embedding model's weights (~8 MB) ship in the image, so the server never downloads them at run time.
+ENV HF_HOME=/opt/hf HF_HUB_OFFLINE=1
+RUN HF_HUB_OFFLINE=0 python -c "from model2vec import StaticModel; StaticModel.from_pretrained('minishlab/potion-base-8M')" \
+    && chmod -R a+rX /opt/hf
 COPY . .
 
 ENV DATA_DIR=/data \

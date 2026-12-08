@@ -1,0 +1,111 @@
+{
+ "summary": {
+  "companies": 12,
+  "completed": 10,
+  "claims": 35,
+  "supported": 33,
+  "raw_faithfulness": 0.943,
+  "kept": 33,
+  "model": "opus"
+ },
+ "rows": [
+  {
+   "company": "Stripe",
+   "pages": 4,
+   "claims": 5,
+   "supported": 5,
+   "kept": 5,
+   "identity_confirmed": true,
+   "seconds": 29
+  },
+  {
+   "company": "GitLab",
+   "pages": 4,
+   "claims": 5,
+   "supported": 5,
+   "kept": 5,
+   "identity_confirmed": true,
+   "seconds": 12
+  },
+  {
+   "company": "Databricks",
+   "pages": 4,
+   "claims": 4,
+   "supported": 4,
+   "kept": 4,
+   "identity_confirmed": true,
+   "seconds": 12
+  },
+  {
+   "company": "Razorpay",
+   "pages": 3,
+   "claims": 4,
+   "supported": 4,
+   "kept": 4,
+   "identity_confirmed": true,
+   "seconds": 14
+  },
+  {
+   "company": "Freshworks",
+   "pages": 1,
+   "claims": 4,
+   "supported": 3,
+   "kept": 3,
+   "identity_confirmed": true,
+   "seconds": 23
+  },
+  {
+   "company": "Zoho",
+   "pages": 3,
+   "claims": 4,
+   "supported": 4,
+   "kept": 4,
+   "identity_confirmed": true,
+   "seconds": 13
+  },
+  {
+   "company": "Postman",
+   "pages": 5,
+   "claims": 4,
+   "supported": 4,
+   "kept": 4,
+   "identity_confirmed": true,
+   "seconds": 25
+  },
+  {
+   "company": "Atlassian",
+   "pages": 1,
+   "claims": 0,
+   "supported": 0,
+   "kept": 0,
+   "identity_confirmed": true,
+   "seconds": 20
+  },
+  {
+   "company": "Infosys",
+   "error": "no pages fetched"
+  },
+  {
+   "company": "Wipro",
+   "pages": 5,
+   "claims": 4,
+   "supported": 4,
+   "kept": 4,
+   "identity_confirmed": true,
+   "seconds": 30
+  },
+  {
+   "company": "Swiggy",
+   "pages": 3,
+   "claims": 1,
+   "supported": 0,
+   "kept": 0,
+   "identity_confirmed": true,
+   "seconds": 11
+  },
+  {
+   "company": "Zerodha",
+   "error": "ValueError('The identity source could not be checked; retry when it is accessible.')"
+  }
+ ]
+}

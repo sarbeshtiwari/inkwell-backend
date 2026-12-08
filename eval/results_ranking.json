@@ -1,0 +1,223 @@
+{
+ "summary": {
+  "tfidf": {
+   "p@5": 0.84,
+   "strict_p@5": 0.48,
+   "ndcg@10": 0.757
+  },
+  "embedding": {
+   "p@5": 0.64,
+   "strict_p@5": 0.28,
+   "ndcg@10": 0.69
+  },
+  "hybrid": {
+   "p@5": 0.8,
+   "strict_p@5": 0.52,
+   "ndcg@10": 0.858
+  }
+ },
+ "per_persona": {
+  "tfidf": [
+   {
+    "persona": "ai",
+    "p@5": 1.0,
+    "strict_p@5": 0.6,
+    "ndcg@10": 0.7499848649750914,
+    "top5": [
+     "Lead Solutions Architect - Generative AI (EMEA Eme",
+     "Applied AI Engineer, Startups",
+     "Senior Machine Learning Engineer, CX ",
+     "Applied AI Architect, Industries",
+     "Forward Deployed Software Engineer, Gov"
+    ]
+   },
+   {
+    "persona": "data",
+    "p@5": 0.8,
+    "strict_p@5": 0.4,
+    "ndcg@10": 0.8509138816057504,
+    "top5": [
+     "Data Engineer - Talent Acquisition Operations",
+     "Senior Software Engineer in Test, Android",
+     "Staff Software Engineer, Batch Compute",
+     "Data Engineer",
+     "Data Scientist"
+    ]
+   },
+   {
+    "persona": "frontend",
+    "p@5": 1.0,
+    "strict_p@5": 0.4,
+    "ndcg@10": 0.8166524211685232,
+    "top5": [
+     "Senior Mobile Engineer, (iOS/Android)",
+     "Frontend Engineer, UI Platform",
+     "Senior Software Engineer in Test, Android",
+     "Frontend Engineer, Link",
+     "Android Engineer, Terminal - CA"
+    ]
+   },
+   {
+    "persona": "sre",
+    "p@5": 1.0,
+    "strict_p@5": 0.8,
+    "ndcg@10": 1.0,
+    "top5": [
+     "Staff Site Reliability Engineer",
+     "Site Reliability Engineer, Infrastructure Platform",
+     "Staff Site Reliability Engineer, Environment Autom",
+     "Forward Deployed Infrastructure Engineer - US Gove",
+     "Forward Deployed Infrastructure Engineer, New Grad"
+    ]
+   },
+   {
+    "persona": "backend",
+    "p@5": 0.4,
+    "strict_p@5": 0.2,
+    "ndcg@10": 0.3697145146993201,
+    "top5": [
+     "Forward Deployed Infrastructure Engineer - US Gove",
+     "Forward Deployed Infrastructure Engineer, New Grad",
+     "Staff Software Engineer, Batch Compute",
+     "Staff Site Reliability Engineer",
+     "Applied AI Architect, Industries"
+    ]
+   }
+  ],
+  "embedding": [
+   {
+    "persona": "ai",
+    "p@5": 0.2,
+    "strict_p@5": 0.2,
+    "ndcg@10": 0.49113263098861537,
+    "top5": [
+     "Senior Machine Learning Engineer, CX ",
+     "Data Engineer",
+     "Staff Site Reliability Engineer, Environment Autom",
+     "Forward Deployed Infrastructure Engineer, New Grad",
+     "Staff Software Engineer, Batch Compute"
+    ]
+   },
+   {
+    "persona": "data",
+    "p@5": 1.0,
+    "strict_p@5": 0.4,
+    "ndcg@10": 0.9100805164080659,
+    "top5": [
+     "Data Engineer - Talent Acquisition Operations",
+     "Data Engineer",
+     "Staff Software Engineer, Batch Compute",
+     "Sustainability Data, Reporting & Automation Sr Dat",
+     "Staff Data Engineer, Market Data"
+    ]
+   },
+   {
+    "persona": "frontend",
+    "p@5": 0.8,
+    "strict_p@5": 0.2,
+    "ndcg@10": 0.6156633900822389,
+    "top5": [
+     "Senior Mobile Engineer, (iOS/Android)",
+     "Frontend Engineer, UI Platform",
+     "Senior Software Engineer in Test, Android",
+     "Android Engineer, Terminal - CA",
+     "Forward Deployed Infrastructure Engineer, New Grad"
+    ]
+   },
+   {
+    "persona": "sre",
+    "p@5": 0.6,
+    "strict_p@5": 0.4,
+    "ndcg@10": 0.7292892014029577,
+    "top5": [
+     "Forward Deployed Infrastructure Engineer - US Gove",
+     "Forward Deployed Infrastructure Engineer, New Grad",
+     "Data Engineer",
+     "Staff Site Reliability Engineer, Environment Autom",
+     "Data Engineer - Talent Acquisition Operations"
+    ]
+   },
+   {
+    "persona": "backend",
+    "p@5": 0.6,
+    "strict_p@5": 0.2,
+    "ndcg@10": 0.7028540413693747,
+    "top5": [
+     "Staff Software Engineer, Batch Compute",
+     "Forward Deployed Infrastructure Engineer, New Grad",
+     "Forward Deployed Infrastructure Engineer - US Gove",
+     "Data Engineer - Talent Acquisition Operations",
+     "Data Engineer"
+    ]
+   }
+  ],
+  "hybrid": [
+   {
+    "persona": "ai",
+    "p@5": 1.0,
+    "strict_p@5": 0.6,
+    "ndcg@10": 0.8924616210248707,
+    "top5": [
+     "Applied AI Engineer, Startups",
+     "Senior Machine Learning Engineer, CX ",
+     "Data Scientist",
+     "Forward Deployed Software Engineer, Gov",
+     "Applied AI Architect, Industries"
+    ]
+   },
+   {
+    "persona": "data",
+    "p@5": 0.8,
+    "strict_p@5": 0.4,
+    "ndcg@10": 0.8508184352902909,
+    "top5": [
+     "Data Engineer - Talent Acquisition Operations",
+     "Data Engineer",
+     "Data Scientist",
+     "Sustainability Data, Reporting & Automation Sr Dat",
+     "Senior Software Engineer in Test, Android"
+    ]
+   },
+   {
+    "persona": "frontend",
+    "p@5": 0.8,
+    "strict_p@5": 0.4,
+    "ndcg@10": 0.9880087680761932,
+    "top5": [
+     "Frontend Engineer, Link",
+     "Frontend Engineer, UI Platform",
+     "Senior Software Engineer in Test, Android",
+     "Forward Deployed Software Engineer, Gov",
+     "Senior Mobile Engineer, (iOS/Android)"
+    ]
+   },
+   {
+    "persona": "sre",
+    "p@5": 0.6,
+    "strict_p@5": 0.6,
+    "ndcg@10": 0.7585288438953288,
+    "top5": [
+     "Staff Site Reliability Engineer, Environment Autom",
+     "Site Reliability Engineer, Infrastructure Platform",
+     "Staff Site Reliability Engineer",
+     "Forward Deployed Software Engineer, Gov",
+     "Senior Software Engineer in Test, Android"
+    ]
+   },
+   {
+    "persona": "backend",
+    "p@5": 0.8,
+    "strict_p@5": 0.6,
+    "ndcg@10": 0.8012191371605748,
+    "top5": [
+     "Forward Deployed Software Engineer - Seattle",
+     "Forward Deployed Software Engineer, Gov",
+     "Staff Software Engineer, Batch Compute",
+     "Staff Data Engineer, Market Data",
+     "Senior Mobile Engineer, (iOS/Android)"
+    ]
+   }
+  ]
+ },
+ "model": "local:minishlab/potion-base-8M"
+}

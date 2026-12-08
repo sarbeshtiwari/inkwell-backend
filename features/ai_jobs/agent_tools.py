@@ -222,3 +222,18 @@ def submit_application(ctx, job):
     res = submit_and_record(ws, job)
     return {"state": res["state"] if res["state"] in ("applied", "needs_you", "closed", "blocked") else "needs_you",
             "detail": str(res.get("detail", ""))[:1000], "url": str(res.get("url", ""))[:2000]}
+
+
+@tool("knowledge.search", "1", "Search the user's own stored knowledge (chunks of company pages Inkwell has read) by "
+      "meaning: the chunks closest to the query, best first, each with its page URL. Read-only; never another user's data.",
+      {"type": "object", "additionalProperties": False, "required": ["query"], "properties": {
+          "query": {"type": "string", "maxLength": 500}, "k": {"type": "integer", "minimum": 1, "maximum": 10},
+          "company_site": {"type": "string", "maxLength": 300}}},
+      {"type": "object", "required": ["hits"], "properties": {"hits": {"type": "array", "maxItems": 10, "items": OBJECT}}}, READ)
+def knowledge_search(ctx, query, k=5, company_site=""):
+    from infra import embeddings, vectors
+    try:
+        hits = vectors.search(ctx.uid, "company_page", query, k=k, ref=company_site or None)
+    except embeddings.Unavailable:
+        return {"hits": []}
+    return {"hits": [{"text": h["text"][:1000], "url": h["meta"].get("url", ""), "score": h["score"]} for h in hits]}

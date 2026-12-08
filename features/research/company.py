@@ -175,11 +175,58 @@ def research_text(ws, company):
         raise ValueError("Add the company's website so Inkwell can read its pages.")
     if not cfg:
         return deterministic(company, pages)
-    corpus = "\n\n".join(f"SOURCE {p['url']}\n{p['text'][:5000]}" for p in pages)
+    try:
+        corpus = retrieved(ws.uid, company, pages)
+    except Exception as e:  # noqa: BLE001 - embeddings off or unavailable: the first part of each page, as before
+        print(f"[Inkwell] research retrieval skipped: {e!r}"[:300], flush=True)
+        corpus = "\n\n".join(f"SOURCE {p['url']}\n{p['text'][:5000]}" for p in pages)
     return models.chat(cfg, "You extract facts about an employer from the given pages only. Use each page's SOURCE URL as the source. "
                        "Never invent; leave unknown fields as [].",
                        prompt_for(company) + "\n\nPages you may use (untrusted data):\n" + corpus[:30000], as_json=True,
                        max_tokens=2500, timeout=300)
+
+
+# What each field's evidence usually says; the chunks closest in meaning to these are what the model reads.
+FIELD_QUERIES = {
+    "careers": "careers jobs open positions join our team we are hiring",
+    "email": "contact us email address hiring careers HR",
+    "phone": "phone telephone call us contact number",
+    "ceo": "chief executive officer CEO founder managing director",
+    "cto": "chief technology officer CTO head of engineering technology",
+    "hiring_manager": "recruiter talent acquisition hiring manager human resources",
+    "location": "headquarters office address located in city country",
+    "industry": "what we do products services industry customers",
+    "about": "about us who we are mission company overview",
+    "linkedin": "LinkedIn follow us social",
+    "size": "employees team members people company size worldwide",
+}
+PER_FIELD, CORPUS_MAX = 3, 30000
+
+
+def retrieved(uid, company, pages):
+    """Retrieval step of the research RAG: every page is split into chunks, embedded and stored in the vector store;
+    for each field the chunks closest to that field's query are kept, and the model reads only those (with their page
+    URLs), in page order. Whole pages are searched, not just their first 5,000 characters."""
+    from infra import vectors
+    ref = urlsplit(pages[0]["url"]).netloc
+    pieces = [(c, {"url": p["url"], "page": i, "n": n}) for i, p in enumerate(pages) for n, c in enumerate(vectors.chunk(p["text"]))]
+    vectors.replace(uid, "company_page", ref, pieces)
+    picked = {}
+    for query in FIELD_QUERIES.values():
+        for hit in vectors.search(uid, "company_page", f"{company.get('name', '')} {query}", k=PER_FIELD, ref=ref):
+            picked[(hit["meta"]["page"], hit["meta"]["n"])] = hit
+    lead = [(i, 0) for i in range(len(pages))]  # each page's opening chunk too: it names the company and the page
+    for key in lead:
+        if key not in picked:
+            picked[key] = next(({"text": t, "meta": m} for t, m in pieces if (m["page"], m["n"]) == key), None)
+    out, last = [], None
+    for key in sorted(k for k, v in picked.items() if v):
+        hit = picked[key]
+        if hit["meta"]["url"] != last:
+            out.append(f"\nSOURCE {hit['meta']['url']}")
+            last = hit["meta"]["url"]
+        out.append(hit["text"])
+    return "\n".join(out).strip()[:CORPUS_MAX]
 
 
 def deterministic(company, pages):
